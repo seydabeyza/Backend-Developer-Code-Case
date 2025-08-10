@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Config Yönetimi</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            padding: 20px;
+        }
+
+        td input, td select {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Config Yönetim Paneli</h1>
+
+    <!-- Arama -->
+    <div class="mb-3">
+        <input type="text" id="searchInput" class="form-control" placeholder="İsme göre filtrele...">
+    </div>
+
+    <!-- Yeni Kayıt Ekle -->
+    <div class="card mb-4">
+        <div class="card-header">Yeni Kayıt Ekle</div>
+        <div class="card-body row g-2">
+            <div class="col-md-2"><input type="text" id="newName" class="form-control" placeholder="Name"></div>
+            <div class="col-md-2">
+                <select id="newType" class="form-select">
+                    <option value="string">string</option>
+                    <option value="int">int</option>
+                    <option value="long">long</option>
+                    <option value="bool">bool</option>
+                    <option value="double">double</option>
+                </select>
+            </div>
+            <div class="col-md-3"><input type="text" id="newValue" class="form-control" placeholder="Value"></div>
+            <div class="col-md-2">
+                <select id="newIsActive" class="form-select">
+                    <option value="true">Aktif</option>
+                    <option value="false">Pasif</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-success w-100" onclick="addConfig()">Ekle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tablo -->
+    <table class="table table-bordered table-striped mt-3" id="configTable">
+        <thead class="table-dark">
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Value</th>
+                <th>IsActive</th>
+                <th>Güncelle</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Tablo verileri JavaScript ile doldurulacak -->
+        </tbody>
+    </table>
+
+    <script>
+        const apiBase = "/api/configs";
+        let allConfigs = [];
+
+        async function loadConfigs() {
+            const res = await fetch(apiBase);
+            allConfigs = await res.json();
+            renderTable(allConfigs);
+        }
+
+        function renderTable(data) {
+            const tbody = document.querySelector("#configTable tbody");
+            tbody.innerHTML = "";
+
+            data.forEach(item => {
+                const tr = document.createElement("tr");
+
+                tr.innerHTML = `
+                        <td>${item.id}</td>
+                        <td><input type="text" class="form-control form-control-sm name-input" value="${item.name}" /></td>
+                        <td>
+                            <select class="form-select form-select-sm type-select">
+                                <option value="string" ${item.type === 'string' ? 'selected' : ''}>string</option>
+                                <option value="int" ${item.type === 'int' ? 'selected' : ''}>int</option>
+                                <option value="long" ${item.type === 'long' ? 'selected' : ''}>long</option>
+                                <option value="bool" ${item.type === 'bool' ? 'selected' : ''}>bool</option>
+                                <option value="double" ${item.type === 'double' ? 'selected' : ''}>double</option>
+                            </select>
+                        </td>
+                        <td><input type="text" value="${item.value}" class="form-control form-control-sm value-input" /></td>
+                        <td><input type="checkbox" class="form-check-input active-checkbox" ${item.isActive ? 'checked' : ''}></td>
+                        <td><button class="btn btn-primary btn-sm update-btn">Kaydet</button></td>
+                    `;
+
+                tr.querySelector(".update-btn").addEventListener("click", async () => {
+                    const updatedItem = {
+                        id: item.id,
+                        name: tr.querySelector(".name-input").value,
+                        type: tr.querySelector(".type-select").value,
+                        value: tr.querySelector(".value-input").value,
+                        isActive: tr.querySelector(".active-checkbox").checked
+                    };
+
+                    await fetch(`${apiBase}/${item.id}`, {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(updatedItem)
+                    });
+
+                    alert("Güncellendi!");
+                    loadConfigs();
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function addConfig() {
+            const newConfig = {
+                id: null,
+                name: document.getElementById("newName").value,
+                type: document.getElementById("newType").value,
+                value: document.getElementById("newValue").value,
+                isActive: document.getElementById("newIsActive").value === "true"
+            };
+
+            await fetch(apiBase, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(newConfig)
+            });
+
+            alert("Yeni kayıt eklendi!");
+            loadConfigs();
+        }
+
+        document.getElementById("searchInput").addEventListener("input", e => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = allConfigs.filter(c => c.name.toLowerCase().includes(searchTerm));
+            renderTable(filtered);
+        });
+
+        loadConfigs();
+    </script>
+
+</body>
+</html>

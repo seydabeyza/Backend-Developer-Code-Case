@@ -1,0 +1,23 @@
+# Build
+bin/
+obj/
+
+# Visual Studio
+.vs/
+
+# User-specific files
+*.user
+*.suo
+
+# Temporary
+*.tmp
+*.log
+
+# Rider / JetBrains
+.idea/
+
+# MacOS
+.DS_Store
+
+# VS Code
+.vscode/

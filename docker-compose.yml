@@ -1,0 +1,38 @@
+
+services:
+  mongo:
+    image: mongo:6.0
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  webui:
+    build:
+      context: .
+      dockerfile: DynamicConfig.WebUI/Dockerfile
+    develop:
+      watch:
+        - action: rebuild
+          path: .
+    container_name: dynconfig_webui
+    ports:
+      - "5000:80"
+    environment:
+      - MONGO_CONNECTION=mongodb://mongo:27017
+      - RABBITMQ_CONNECTION=amqp://guest:guest@rabbitmq:5672
+      - APPLICATION_NAME=SERVICE-A
+    depends_on:
+      - mongo
+      - rabbitmq
+
+volumes:
+  mongo_data:
