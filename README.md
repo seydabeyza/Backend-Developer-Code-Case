@@ -32,7 +32,7 @@ MongoDB ve RabbitMQ kullanarak konfigürasyon verilerini yönetir, değişiklikl
    ```
 2. Docker Compose ile çalıştırın:
    ```bash
-   docker-compose up --build
+   docker-compose up --build --watch
    ```
 3. Web arayüzüne tarayıcıdan erişin:
    ```

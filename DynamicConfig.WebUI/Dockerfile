@@ -8,7 +8,7 @@ COPY DynamicConfig.Library/*.csproj DynamicConfig.Library/
 COPY DynamicConfig.WebUI/*.csproj DynamicConfig.WebUI/
 COPY tests/DynamicConfig.Tests/*.csproj tests/DynamicConfig.Tests/
 
-RUN dotnet restore --no-cache
+RUN dotnet restore
 
 # Copy everything else
 COPY . .

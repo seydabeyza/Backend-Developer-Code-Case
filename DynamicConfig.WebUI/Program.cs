@@ -41,10 +41,16 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-app.MapGet("/", async (HttpContext ctx) => Results.Redirect("/ui/index.html"));
+app.MapGet("/", async context =>
+{
+    await context.Response.SendFileAsync(Path.Combine("wwwroot", "ui", "index.html"));
+});
 
 // Static UI
-app.UseDefaultFiles();
+app.UseDefaultFiles(new DefaultFilesOptions
+{
+    DefaultFileNames = new List<string> { "ui/index.html" }
+});
 app.UseStaticFiles();
 
 
